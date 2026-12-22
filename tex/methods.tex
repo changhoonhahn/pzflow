@@ -17,13 +17,13 @@ selection. The resulting sets contain \NTrain, \NValidation, and
 \NPhotTest\ galaxies. No galaxy in a test cell is used for training.
 
 \subsection{LSST-like Broadband Photometry}
-The deep COSMOS observations provide both the multiband redshift labels and
+The deep COSMOS observations provide both the narrowband redshift labels and
 the broadband measurements used to train our estimator. Using their native
 broadband precision would test performance at COSMOS depth, rather than at
 the noise levels expected for LSST. Photometric noise broadens color--redshift
 degeneracies and changes the conditional distribution $p(z\given x)$.
 We therefore add noise to the broadband inputs while retaining the redshift
-information from the deep multiband observations. This lets us test how well
+information from the deep narrowband observations. This lets us test how well
 that information transfers to noisier broadband measurements and evaluate
 all broadband methods on the same inputs.
 
@@ -61,18 +61,35 @@ the median $i_{\rm ap}$ is 22.69 for the spectroscopic test sample and
 shows their magnitude distributions.
 
 \subsection{Benchmark Photo-zs}
-We compare our method with three benchmarks:
+We compare the bootstrapped flow with four benchmarks:
 \begin{itemize}
-\item \textbf{Broadband flow.} A conditional flow trained on secure
-spectroscopic redshifts. It uses the same architecture, six-band inputs,
-preprocessing, noise augmentation, optimizer, and stopping rules as our
-method. Only the training population and redshift labels differ.
-We use this benchmark instead of SOMPZ because it directly compares
-individual conditional redshift distributions within one model family.
-SOMPZ groups galaxies in photometric space to calibrate ensemble redshift
-distributions \citep{buchs2019,myles2021}. The flow avoids this discretization
-and isolates differences from training data without introducing a different
-estimator. We do not test whether it outperforms SOMPZ.
+\item \textbf{Broadband flow.} A conditional flow trained on 22,604 secure
+spectroscopic redshifts. It uses the same flow family, six-band inputs, preprocessing, noise
+augmentation, hyperparameter search space, and validation rules as the
+bootstrapped estimator. Each method is tuned separately and predicts with
+an equal-weight five-flow mixture (Section~\ref{sec:bootstrapping}). Its
+training population and labels differ. A continuous conditional
+flow avoids discretizing photometry into cells and provides a direct
+comparison within one model family.
+
+\item \textbf{Broadband NoiseSOM.} A noise-aware self-organizing map trained
+on the same 22,604 spectroscopic galaxies \citep{sanchez2020som,campos2026som}.
+We use the published \texttt{NoiseSOM} implementation with a $32\times32$
+nonperiodic map and 60,000 updates, sample initialization, and a neighborhood
+schedule with scale parameters $(30,1)$. Its asinh-based distance uses flux
+uncertainties and minimizes over an overall flux scale with a Gaussian penalty;
+we adopt \texttt{lnScaleSigma}$=0.4$, \texttt{lnScaleStep}$=0.03$, and a
+training fractional-error floor of 0.02. We retain negative observed fluxes.
+Within each cell, training-redshift histograms are smoothed with bandwidth
+0.01 in $\ln(1+z)$ and shrunk toward the global distribution with a
+pseudo-count of five galaxies. Empty cells borrow the nearest populated
+prototype's distribution under the noise-aware metric. These settings
+were selected by validation negative log density from map sizes 8, 16,
+and 32 and a grid of smoothing and shrinkage parameters. The reported
+notebook run uses seed 20261024 and fixed degraded training photometry.
+This is a single-map conditional-density benchmark. The full SOMPZ procedure
+also connects deep and wide photometry and calibrates ensemble redshift
+distributions \citep{buchs2019,myles2021}; those steps are not tested here.
 
 \item \textbf{Broadband EAZY.} Template fitting with EAZY-py 0.8.7
 \citep{brammer2008}. We fit the saved noisy test measurements using its
@@ -81,14 +98,16 @@ flux error, and template-error amplitude 0.20. The redshift grid spans
 $0.001<z<10$ with $\Delta z/(1+z)=0.005$. We correct fluxes and errors for
 catalog Galactic extinction and apply the supplied
 \texttt{prior\_R\_zmax7.dat} to HSC $r$, with an aperture-to-total correction.
-This filter mapping is approximate. We fit no population-specific prior,
-zero-point, or template corrections and provide no test redshifts to EAZY.
+This prior weights redshift by total apparent R-band magnitude; its mapping
+to HSC $r$ is approximate. We fit no population-specific prior, zero-point,
+or template corrections and provide no test redshifts to EAZY.
 
-\item \textbf{Full-multiband LePhare.} The released COSMOS2020 redshift
-distribution.
-It supplies our training labels and uses more photometric information than
-the broadband methods. Its comparison measures how much accuracy is retained
-when transferring to six noisy bands.
+\item \textbf{COSMOS2020 LePhare.} The released narrowband redshift PDFs.
+They supply our training labels and use the full deep filter set, including
+broad, intermediate, and narrow bands. We therefore separate LePhare from
+the broadband estimators in Table~\ref{tab:results}. Its comparison measures
+the accuracy retained when transferring to six noisy broadband measurements.
 \end{itemize}
-Both template-fitting benchmarks have calibration histories that differ
-from those of our flows.
+The flows augment training noise, whereas NoiseSOM uses fixed measurements.
+Both template-fitting benchmarks also have calibration histories that differ
+from those of our flows. These comparisons test the adopted configurations.

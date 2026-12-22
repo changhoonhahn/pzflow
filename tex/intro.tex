@@ -9,7 +9,7 @@ uncertainty lowered the inferred $S_8=\sigma_8\sqrt{\Omega_m/0.3}$ from
 $0.791^{+0.018}_{-0.020}$ to $0.763^{+0.040}_{-0.036}$ and roughly doubled
 its error bars \citep{miyatake2023,hahn2024}. Current photo-$z$s also exhibit
 biases and underestimated uncertainties. Even COSMOS2020, which uses deep
-multiband imaging, shows magnitude-dependent biases and apparent
+narrowband imaging, shows magnitude-dependent biases and apparent
 overconfidence for faint galaxies in spectroscopic comparisons
 \citep{weaver2022}.
 
@@ -31,7 +31,7 @@ Self-organizing-map methods group galaxies with similar photometry and use
 reference redshifts to calibrate their redshift distributions. SOMPZ connects
 these groups in deep and wide-field photometry to infer tomographic redshift
 distributions \citep{buchs2019,myles2021}. In DES, its reference sample
-combines spectroscopy with high-quality multiband photo-$z$s.
+combines spectroscopy with high-quality deep-field photo-$z$s.
 
 The main limitation of spectroscopic calibration is selection. Spectroscopic
 samples preferentially contain brighter galaxies and objects with identifiable
@@ -45,9 +45,11 @@ time. \citet{newman2015} estimate that conventional training requires at least
 approximately 30,000 spectra across multiple independent fields, reaching
 the faint limits of the science sample.
 
-Deep multiband imaging offers an alternative. COSMOS2020 combines more than
+Deep narrowband imaging offers an alternative. COSMOS2020 combines more than
 30 photometric bands across approximately $2\,\mathrm{deg}^2$, including
 12 optical intermediate bands and two narrow bands \citep{weaver2022}.
+Here, narrowband refers to this full filter set, distinguished from the
+six broadband inputs used below.
 These measurements constrain redshift more precisely than broadband photometry
 alone: normalized redshift scatter is below 1\% for $i<21$ galaxies and
 reaches approximately 5\% at $25<i<27$. These photo-$z$s cannot be treated
@@ -57,7 +59,7 @@ Their calibration must also be tested: \citet{weaver2022} find underestimated
 uncertainties at faint magnitudes, while noting that spectroscopic selection
 complicates this comparison.
 
-In this work, we present a framework that propagates deep multiband redshift
+In this work, we present a framework that propagates deep narrowband redshift
 uncertainties into broadband photo-$z$s using normalizing flows. We sample
 redshifts from the deep-field probability distributions and broadband
 measurements from a photometric transfer model, then train a conditional flow
@@ -70,12 +72,12 @@ redshift uncertainties but does not automatically correct their systematic
 errors.
 
 We demonstrate this framework with public COSMOS2020 data. We use the released
-multiband redshift distributions to train a flow on CFHT $u$/HSC $grizy$
+narrowband redshift distributions to train a flow on CFHT $u$/HSC $grizy$
 photometry, adding noise where needed to approximate LSST ten-year depths.
 The experiment retains the native COSMOS filters and uses an explicit noise
 model for the transfer. On a spatially held-out spectroscopic sample, we
 compare our predictions with a spectroscopically trained broadband flow,
-broadband template fitting, and full-multiband template-fitting estimates.
+a noise-aware SOM, broadband template fitting, and COSMOS2020 LePhare estimates.
 We test both redshift accuracy and uncertainty calibration to assess whether
 probabilistic labels can extend broadband training to larger and fainter
 samples.

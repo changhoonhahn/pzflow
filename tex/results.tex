@@ -1,52 +1,46 @@
 \section{Results}\label{sec:results}
 \subsection{Redshift Accuracy}
-We compare four methods on the same \NTest\ held-out spectroscopic galaxies
+We compare five primary estimators and two band ablations on the same \NTest\ held-out spectroscopic galaxies
 (Table~\ref{tab:results}). For each method, we use the posterior median
-$z_{50}$ as the point estimate and define the normalized residual
-$r=(z_{50}-z_{\rm spec})/(1+z_{\rm spec})$. We report the median bias
-$b={\rm median}(r)$, robust scatter
-$\sigma_{\rm NMAD}=1.4826\,{\rm median}|r-b|$, and outlier fraction
-$\eta=P(|r|>0.15)$.
+$z_{50}$ and define the normalized residual
+$r=(z_{50}-z_{\rm spec})/(1+z_{\rm spec})$. We report robust scatter
+$\sigma_{\rm NMAD}=1.4826\,{\rm median}|r-{\rm median}(r)|$ and outlier
+fraction $\eta=P(|r|>0.15)$.
 
 \input{table_results}
 
-The bootstrapped flow achieves $\sigma_{\rm NMAD}=\FlowScatter$, compared
-with \SpecScatter\ for the broadband flow: a \ScatterGainSpec\% reduction.
-The paired-bootstrap 95\% interval for the scatter difference is
-$[-0.0040,-0.0024]$. Its outlier fraction is 2.81\%, compared with 3.07\%
-for the broadband flow. This difference is not significant: its 95\%
-interval spans $[-0.55,+0.08]$ percentage points. The bootstrapped flow also
-has a larger absolute bias ($-0.0064$ versus $+0.0001$) and normalized
-root-mean-square residual (0.158 versus 0.151). Its advantage is in robust
-scatter, not every accuracy measure. The flows differ in both training
-sample size and selection; this comparison does not separate these effects.
+The bootstrapped flow achieves $\sigma_{\rm NMAD}=\FlowScatter$, with
+2.70\% outliers. The spectroscopically trained broadband ensemble has
+lower scatter, \SpecScatter, and 2.62\% outliers. Both outperform the
+adopted NoiseSOM and EAZY configurations. The two flow ensembles differ
+in training size, selection, and optimized hyperparameters; this comparison
+does not isolate the effect of their label sources.
 
-\begin{figure*}[!t]
+\begin{figure*}[!htbp]
 \centering
-    \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{figs/specz_validation.pdf}
+\includegraphics[width=0.90\textwidth,height=0.46\textheight,keepaspectratio]{figs/specz_validation.pdf}
 \caption{\label{fig:accuracy}
-Posterior-median redshifts for the bootstrapped and broadband flows, EAZY with
-its supplied R prior, and full-multiband LePhare, evaluated on the same
-\NTest\ galaxies. Colors show counts per hexagon on a shared logarithmic
-scale. The diagonal marks equality. Panels show $z<5$; statistics include
-the full test sample. LePhare uses the full deep photometry and supplies
-the bootstrapped flow's training labels.}
+Posterior-median redshifts from the four broadband estimators on the same
+\NTest\ test galaxies. Colors show counts in two-dimensional bins on a
+shared logarithmic scale. Dashed lines mark equality. Panels show
+$z<5.5$; statistics include the full test sample. The bootstrapped flow
+uses narrowband LePhare PDFs during training, whereas the spectroscopic
+flow and NoiseSOM use spectroscopic labels. Both flow panels use
+five-member PDF mixtures; NoiseSOM uses one trained map.}
 \end{figure*}
 
-Figure~\ref{fig:accuracy} compares the bootstrapped flow with template fitting.
-Broadband EAZY gives scatter 0.0285 and 10.11\% outliers. The bootstrapped
-flow has \ScatterGainEazy\% lower scatter and \OutlierGainEazy\% fewer
-outliers. EAZY is not calibrated on this population, whereas the flow learns
-from \NTrain\ probabilistic labels. The comparison therefore applies to
-this EAZY configuration, not an optimized template-fitting pipeline.
-Using EAZY's posterior mode instead of its median gives scatter 0.0326
-and 12.02\% outliers and does not reverse the comparison.
+Figure~\ref{fig:accuracy} compares the four broadband estimators.
+EAZY gives scatter 0.0288 and 10.27\% outliers. The bootstrapped flow has
+\ScatterGainEazy\% lower scatter and \OutlierGainEazy\% fewer outliers.
+EAZY uses fixed public templates and an approximate R-band prior without
+population-specific calibration; the flow learns from \NTrain\ narrowband
+PDFs. This result applies to the adopted EAZY configuration.
 
-Full-multiband LePhare gives lower scatter (0.0100) and fewer outliers
-(2.30\%) than the bootstrapped flow. Its catalog point estimates give
-nearly identical results to the PDF medians. This is consistent with the
-additional information in the deep multiband measurements, although we
-cannot separate information loss from approximation errors in the flow.
+COSMOS2020 LePhare has lower scatter (0.0100) and fewer outliers (2.30\%)
+than the bootstrapped flow. Its additional narrowband information is
+available at inference, so it is an informative reference rather than a
+broadband competitor. The transfer retains much of its point-estimate
+accuracy despite using only six noisy bands at inference.
 
 \subsection{Uncertainty Calibration}
 We measure equal-tailed interval coverage,
@@ -57,7 +51,7 @@ F_i(z_{{\rm spec},i})\leq\frac{1+\alpha}{2}\right\},
 \end{equation}
 where $F_i$ is the predicted cumulative redshift distribution.
 For representative draws from a calibrated model, $C_\alpha=\alpha$.
-Our spectroscopic test sample is selected, so coverage here need not
+Our spectroscopic test sample is selected, so its coverage need not
 represent the full photometric population.
 
 \begin{figure}[!htbp]
@@ -65,66 +59,91 @@ represent the full photometric population.
 \includegraphics[width=\columnwidth]{figs/coverage.pdf}
 \caption{\label{fig:calibration}
 Equal-tailed interval coverage on the common spectroscopic test sample.
-The dotted diagonal marks nominal coverage. Shading shows the bootstrapped
-flow's 95\% pointwise galaxy-bootstrap interval. Agreement with the diagonal
-on this selected sample does not establish population-wide calibration.}
+The dotted diagonal marks nominal coverage. The dashed black curve uses
+the narrowband COSMOS2020 LePhare PDFs; the solid curves use broadband
+measurements at inference. Agreement on this selected sample does not
+establish calibration for the full photometric population.}
 \end{figure}
 
-The bootstrapped flow's nominal 68\% and 95\% intervals contain 68.6\%
-and 94.7\% of test redshifts (Figure~\ref{fig:calibration}). The broadband
-flow gives 66.0\% and 94.0\%, broadband EAZY gives 59.9\% and 85.6\%,
-and full-multiband LePhare gives 56.3\% and 82.0\%.
-The median 68\% interval width is 0.0643 for the bootstrapped flow and
-0.0259 for LePhare. The bootstrapped flow nevertheless has an asymmetric
-probability integral transform, $F_i(z_{{\rm spec},i})$, consistent with
-its residual bias. Nearly nominal central coverage can hide unequal tail
-errors. Broader intervals after transfer do not demonstrate that the flow
-corrects errors in its training PDFs.
-
-We also evaluate LePhare on 34,792 secure spectroscopic matches without
-the $i<25$ cut. Its 68\% and 95\% intervals contain 55.7\% and 81.8\%
-of redshifts. We apply TARP \citep{lemos2023}, which measures PDF mass
-within $|z_{\rm spec}-r_0|$ of a random reference $r_0$. We draw 64 references
-per galaxy, either uniformly over $[0,10]$ or within $0.25(1+z_{50})$ of
-the median, clipped to the PDF support. The global and local TARP curves
-differ, indicating that a single width correction may be insufficient.
-The undercoverage agrees qualitatively with \citet{weaver2022}, who report
-underestimated faint-galaxy uncertainties. Their sample and interval
-definition differ from ours, and spectroscopic selection may contribute
-to both results. Undercoverage alone does not establish redshift bias.
-
-We estimate 95\% intervals by resampling galaxies: 200 paired resamples for
-the flow comparison and magnitude bins, and 300 for template comparisons
-and the coverage band. These intervals exclude training variance, spatial
-covariance, and uncertainty from spectroscopic selection. Synthetic
-calibrated and narrowed-PDF controls, CDF-inversion checks, and
-comparisons of direct and cached EAZY outputs verify the numerical procedure.
+The bootstrapped flow's nominal 68\% and 95\% intervals contain 70.6\%
+and 94.9\% of test redshifts (Figure~\ref{fig:calibration}). The broadband
+flow gives 67.7\% and 94.5\%. NoiseSOM overcovers overall, at 79.2\%
+and 97.7\%, whereas EAZY undercovers, at 59.8\% and 86.0\%.
+LePhare shows the strongest undercoverage, at 56.3\% and 82.0\%.
+Both flow ensembles have coverage close to nominal; the bootstrapped
+ensemble slightly overcovers at 68\%. Broader uncertainties after transfer can
+improve central coverage without removing bias in the training PDFs.
 
 \subsection{Magnitude Dependence}
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figs/magnitude_dependence.pdf}
 \caption{\label{fig:magnitude}
-Robust redshift scatter versus native, pre-noise HSC $i$ aperture magnitude.
-Points lie at the median magnitude of the test galaxies in each bin, with
-identical x-coordinates for all methods. The bins $i<22.5$, $22.5\leq i<24$,
-$24\leq i<24.5$, and $24.5\leq i<25$ contain 2,203, 2,378, 337, and 165
-galaxies, respectively.
-Text labels give the galaxy counts. Shaded bands join the 95\% pointwise
-galaxy-bootstrap interval endpoints from 200 resamples.
-The faint bins sample the available spectroscopy, not the full photometric
-population.}
+Robust scatter versus native, pre-noise HSC $i$ aperture magnitude.
+All curves are evaluated at the median magnitude in each bin. The bins $i<22.5$,
+$22.5\leq i<24$, $24\leq i<24.5$, and $24.5\leq i<25$ contain 2,203,
+2,378, 337, and 165 test galaxies. Shading shows the 16th--84th percentile
+range from 200 paired within-bin galaxy-bootstrap resamples for the
+bootstrapped flow, NoiseSOM, and EAZY. The dashed curve shows the six-band
+spectroscopic ensemble, with its faintest point marked by an open gray
+circle. Green and purple dot-dashed curves use $grizy$ and $rizy$,
+respectively. The dotted black LePhare curve uses narrowband information.
+These intervals exclude model-training variance and spatial covariance.}
 \end{figure}
-Figure~\ref{fig:magnitude} compares scatter in magnitude bins. The
-bootstrapped flow has lower scatter than the broadband flow, particularly
-in the faint bins. However, only 2.35\% of selected photometric objects at
-$24.5\leq i_{\rm ap}<25$ have qualifying spectroscopy, and only 165 enter
-the test set. The faint-end comparison therefore remains limited by
-spectroscopic selection.
+The spectroscopic ensemble has lower scatter than the bootstrapped
+ensemble in the first three magnitude bins (Figure~\ref{fig:magnitude}).
+In the faintest bin, their ordering reverses: the bootstrapped ensemble has
+scatter 0.036, compared with 0.041 for the spectroscopic ensemble. NoiseSOM
+and EAZY reach approximately 0.09. Removing $u$ increases the overall
+spectroscopic-flow scatter from 0.0148 to 0.0163; removing both $u$ and $g$
+increases it to 0.0253. The faintest-bin scatter is approximately 0.043
+for $grizy$ and 0.071 for $rizy$. Each filter set is tuned separately,
+so these comparisons include changes in the selected models.
 
-At $z_{\rm spec}>2$, the test sample contains 167 galaxies. The bootstrapped
-and broadband flows have nearly identical scatter, 0.0547 and 0.0544,
-respectively. Their 68\% coverages are 63.5\% and 70.7\%.
-Coverage within true-redshift bins need not be nominal even for a calibrated
-posterior. Redshift, magnitude, and spectroscopic selection also covary,
-so the aggregate improvement does not establish a high-redshift advantage.
+Only 165 test spectra lie at $24.5\leq i_{\rm ap}<25$. In the full selected
+photometric sample, only 2.35\% of galaxies in this interval have qualifying
+spectroscopy. The faint-end results therefore describe a small, selected
+subset. They do not establish performance for all galaxies near the
+magnitude limit.
+
+\subsection{Broadband Flow versus NoiseSOM}\label{sec:flow-noisesom}
+The broadband flow outperforms NoiseSOM on this spectroscopic test sample.
+Its scatter is 0.0148 rather than 0.0280, and its outlier fraction is
+2.62\% rather than 5.02\%, corresponding to 47\% lower scatter and 48\%
+fewer outliers. Its interval coverage is also closer to nominal: 67.7\%
+and 94.5\%, compared with 79.2\% and 97.7\% for NoiseSOM.
+
+Both methods use the same 22,604 spectroscopic training labels and the same
+six-band test fluxes and errors. Their training procedures differ: the
+flow augments photometric noise, tunes hyperparameters, and averages five
+validation-selected PDFs, while
+the reported NoiseSOM uses one seed and fixed degraded measurements.
+The comparison therefore supports the adopted flow as a spectroscopic
+benchmark, but does not isolate architecture from training choices.
+It also does not test the full deep-to-wide SOMPZ calibration procedure.
+
+\subsection{Bias and Overconfidence in COSMOS2020 LePhare}\label{sec:lephare-bias}
+LePhare's low scatter coexists with biased point estimates and underestimated
+uncertainties on the spectroscopic test sample. Its median normalized
+residual is $-0.0028$, with a 95\% galaxy-bootstrap interval of
+$[-0.0032,-0.0025]$ from 200 resamples. Its posterior medians therefore
+tend to underestimate redshift in this sample. The probability integral
+transform, $F_i(z_{{\rm spec},i})$, has median 0.647 rather than 0.5,
+consistent with this displacement.
+
+The nominal 68\% intervals contain only 56.3\% of test redshifts, and the
+95\% intervals contain 82.0\%. These deficits indicate overconfidence
+relative to the spectroscopic sample. The effect worsens toward the
+magnitude limit: central 68\% coverage falls from 57.4\% at $i<22.5$ to
+45.5\% at $24.5\leq i<25$, while the median normalized residual changes
+from $-0.0024$ to $-0.0060$. The faint bin contains only 165 spectra, so
+its population interpretation remains limited by selection.
+
+These results are consistent with the faint-galaxy uncertainty limitations
+reported by \citet{weaver2022}. Bias and undercoverage are distinct: changing
+PDF widths alone need not correct displaced medians. Sampling the full
+LePhare PDFs propagates their uncertainty structure, including their errors;
+it does not make them unbiased labels. The bootstrapped flow's nearly
+nominal aggregate coverage therefore does not show that it corrects
+LePhare's systematic errors. Independent, representative spectroscopy is
+needed to test the input PDFs and the transferred predictions.

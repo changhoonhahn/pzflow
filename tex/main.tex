@@ -30,23 +30,25 @@
 \input{authors}
 
 \begin{abstract}
-Deep multiband photometric redshifts can extend broadband training beyond
+Narrowband photometric redshifts can extend broadband training beyond
 available spectroscopy if their uncertainties are propagated.
-We present a framework that samples redshift labels from released
-COSMOS2020 LePhare distributions and trains a conditional normalizing flow.
-We select \NParent\ galaxies with HSC $i<25$ in $2''$ apertures and add
-noise to native CFHT $u$/HSC $grizy$ measurements to approximate LSST
-ten-year depths. On \NTest\ held-out spectroscopic galaxies, the flow
-trained on \NTrain\ probabilistic labels achieves
-$\sigma_{\rm NMAD}=\FlowScatter$, compared with \SpecScatter\ for a broadband
-flow trained on 22,604 spectroscopic labels. It also has lower scatter
-than the adopted six-band EAZY benchmark. Full-multiband LePhare remains
-more accurate, but its nominal 68\% intervals contain only 56.3\% of test
-redshifts, compared with 68.6\% for the bootstrapped flow.
-The flow comparison changes both training size and selection, and the
-test sample is spectroscopically selected. These results demonstrate
-probabilistic redshift transfer; they do not establish calibration for
-the full photometric population or measured Rubin photometry.
+We sample redshift labels from released COSMOS2020 LePhare PDFs and train
+conditional normalizing flows, combining five validation-selected models.
+We select \NParent\ galaxies with HSC
+$i<25$ in $2''$ apertures and add noise to native CFHT $u$/HSC $grizy$
+measurements to approximate LSST ten-year depths. On \NTest\ held-out
+spectroscopic galaxies, the bootstrapped flow trained on \NTrain\
+probabilistic labels achieves $\sigma_{\rm NMAD}=\FlowScatter$, compared
+with \SpecScatter\ for a flow trained on 22,604 spectroscopic labels.
+It also outperforms the adopted broadband NoiseSOM and EAZY benchmarks.
+The broadband ensemble has 47\% lower scatter and 48\% fewer outliers than
+NoiseSOM, although their training procedures differ. Narrowband LePhare
+remains more accurate, but has median normalized residual $-0.0028$ and
+nominal 68\% coverage of only 56.3\%, compared with 70.6\% for the
+bootstrapped flow. The flow comparison changes training size and selection,
+and the test sample is spectroscopically selected. These results demonstrate
+probabilistic transfer; they do not establish calibration for the full
+photometric population or measured Rubin photometry.
 \end{abstract}
 \keywords{Photometric redshift --- Astrostatistics --- Galaxy surveys}
 
@@ -57,14 +59,16 @@ the full photometric population or measured Rubin photometry.
 \input{discussion}
 
 \section*{Data and Software Availability}
-The draft includes four executable figure notebooks, compact data snapshots,
-numerical results, and source-file hashes.
-The notebooks reproduce the figures without model retraining or network access.
+Training and comparison notebooks are available in the
+\href{https://github.com/changhoonhahn/pzflow}{public code repository}.
+The reported metrics and main figures use the executed comparison notebook
+and figures at commit \texttt{88a433c}. The notebooks read the canonical
+parent catalog and saved predictions from the flow, NoiseSOM, and EAZY runs.
 The underlying photometry and redshift PDFs are available from
 \href{https://irsa.ipac.caltech.edu/data/COSMOS/tables/cosmos2020/}{IRSA},
 and the spectroscopic compilation from its
 \href{https://github.com/cosmosastro/speczcompilation}{public repository}.
-We use NumPy, Astropy, Matplotlib, PyTorch, \texttt{nflows}, and
+We use NumPy, Astropy, Matplotlib, PyTorch, \texttt{nflows}, Optuna, and
 EAZY-py; exact analysis and notebook dependencies are recorded with the code.
 EAZY templates and filter responses are credited to their
 \href{https://github.com/gbrammer/eazy-photoz}{public repository}.

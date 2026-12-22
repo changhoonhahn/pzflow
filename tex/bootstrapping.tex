@@ -1,25 +1,12 @@
 \section{Bootstrapping Narrowband Photo-z}\label{sec:bootstrapping}
-We use deep multiband redshift distributions as probabilistic training labels.
+We use deep narrowband redshift distributions as probabilistic training labels.
 Here, ``narrowband'' refers to the full COSMOS photometry, including its
 intermediate and narrow bands. ``Bootstrapping'' denotes transferring this
 redshift information to broadband measurements; it is distinct from the
 bootstrap resampling used to estimate statistical errors below.
 
-Figure~\ref{fig:workflow} summarizes training. Deep multiband
-redshift PDFs are needed only during training; inference uses broadband
-fluxes and their uncertainties.
-
-%\begin{figure*}[t]
-%\centering
-%\includegraphics[width=\textwidth]{figures/fig05_bootstrap_workflow.pdf}
-%\caption{\label{fig:workflow}
-%Workflow of the bootstrapped flow. For each training galaxy, we independently
-%draw a redshift from its released COSMOS2020 PDF and a noisy broadband
-%measurement conditional on its deep observations. We fit the conditional
-%flow to these pairs, drawing new labels and noise each epoch.
-%The photometric transfer uses the explicit noise model
-%in Equation~\ref{eq:kernel}; the input redshift PDFs are not recalibrated.}
-%\end{figure*}
+Narrowband redshift PDFs are needed only during training; inference uses
+broadband fluxes and their uncertainties.
 
 Let $y$ denote the deep observations, $z$ redshift, and
 $x=(\bm f,\bm\sigma)$ the broadband fluxes and uncertainties.
@@ -56,17 +43,43 @@ $S$, not a redshift likelihood. Applying the model to another population
 requires checking population coverage and selection. This experiment tests
 neither the sufficiency assumption nor the correctness of the input PDFs.
 
-The flow uses two conditional rational-quadratic spline transforms, each
-with 16 bins, hidden width 64, and two residual blocks, with a standard-normal
-base \citep{durkan2019}. We transform redshift as
+The flows use conditional rational-quadratic spline transforms with a
+standard-normal base \citep{durkan2019}. We transform redshift as
 $t=\{\log[z/(10-z)]+2.2\}/1.1$ and include its Jacobian in the density.
 Inputs are six asinh-transformed fluxes with softening $0.02\,\mu$Jy and
-six log uncertainties. We estimate feature normalization from the full
-photometric training set.
+six log uncertainties. Feature normalization is estimated from the
+photometric training set. Both label sources use the same preprocessing,
+noise augmentation, search space, and validation rules; hyperparameters
+are optimized separately.
 
-We train with AdamW, learning rate $8\times10^{-4}$, batches of 512,
-and gradient clipping at 5. We allow at most 200 epochs and 20,000 steps,
-with validation-based learning-rate reduction and early stopping.
-The bootstrapped flow uses fixed posterior draws for validation; the
-broadband flow uses spectroscopic labels. They train for 20,000 and
-7,515 steps, respectively. We use one training seed for each model.
+We run 100 Optuna trials for each label source \citep{akiba2019}. We search
+one to four spline transforms, hidden widths 32--256, 8--32 spline bins,
+one to three residual blocks, batch sizes 256--1,024, learning rates
+$10^{-4}$--$3\times10^{-3}$, and weight decay $10^{-7}$--$10^{-3}$.
+We train with AdamW and gradient clipping at 5, reduce the learning rate
+by a factor of two after three plateau epochs, and stop after eight epochs
+without a validation improvement of $10^{-4}$, allowing at most 200 epochs.
+The broadband search retained a 20,000-step ceiling that none of its
+completed fits reached; the bootstrapped search used no step ceiling.
+Median-based validation pruning terminates unpromising search trials.
+
+Validation uses fixed noisy photometry for up to 4,096 galaxies. The
+broadband flow uses their spectroscopic labels; the bootstrapped flow uses
+four cached PDF draws per galaxy. We rerun the three best search
+configurations with five seeds, 20261024--20261028. From the search and
+confirmation fits, we select the five lowest validation losses among
+distinct configuration--seed pairs, counting repeated copies of a fit once.
+The broadband and bootstrapped pools contain 45 and 60 distinct completed
+fits, respectively. Test spectra are not used in either search or selection.
+
+The reported predictor is the equal-weight PDF mixture,
+\begin{equation}
+q_{\rm ens}(z\given x)=\frac{1}{5}\sum_{k=1}^{5}q_{\theta_k}(z\given x).
+\end{equation}
+We obtain quantiles by inverting the mean CDF, rather than averaging member
+redshifts or quantiles. The selected broadband members have four transforms,
+hidden width 256, eight bins, and two or three residual blocks; bootstrapped
+members have three transforms, width 128, 32 bins, and three residual blocks.
+Ensemble membership need not span five different seeds. We also train
+spectroscopic flows on $grizy$ and $rizy$ with the same 100-trial search
+and confirmation procedure to assess the contribution of the blue bands.
