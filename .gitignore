@@ -17,6 +17,7 @@ dist/
 /tex/data/
 /tex/reference/
 /tex/figures/
+/tex/figs/magnitude_distribution.pdf
 /tex/*.pdf
 /tex/*.json
 /tex/*.bbl

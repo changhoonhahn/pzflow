@@ -44,3 +44,6 @@ Repeated copies of the same fit count once. Ensemble quantiles invert the mean
 component CDF; PIT and density average the component CDFs and PDFs. Each ensemble
 checkpoint contains all five models and their preprocessing. Reload with
 `load_ensemble()` and apply `ensemble_summary()` in `bin/train_flows.py`.
+
+Use `nb/magnitude_distribution.ipynb` to compare photometric and spectroscopic
+magnitude distributions and export the manuscript selection figure from `data/parent.npz`.
