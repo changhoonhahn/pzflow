@@ -9,17 +9,17 @@ Figure~\ref{fig:workflow} summarizes training. Deep multiband
 redshift PDFs are needed only during training; inference uses broadband
 fluxes and their uncertainties.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig05_bootstrap_workflow.pdf}
-\caption{\label{fig:workflow}
-Workflow of the bootstrapped flow. For each training galaxy, we independently
-draw a redshift from its released COSMOS2020 PDF and a noisy broadband
-measurement conditional on its deep observations. We fit the conditional
-flow to these pairs, drawing new labels and noise each epoch.
-The photometric transfer uses the explicit noise model
-in Equation~\ref{eq:kernel}; the input redshift PDFs are not recalibrated.}
-\end{figure*}
+%\begin{figure*}[t]
+%\centering
+%\includegraphics[width=\textwidth]{figures/fig05_bootstrap_workflow.pdf}
+%\caption{\label{fig:workflow}
+%Workflow of the bootstrapped flow. For each training galaxy, we independently
+%draw a redshift from its released COSMOS2020 PDF and a noisy broadband
+%measurement conditional on its deep observations. We fit the conditional
+%flow to these pairs, drawing new labels and noise each epoch.
+%The photometric transfer uses the explicit noise model
+%in Equation~\ref{eq:kernel}; the input redshift PDFs are not recalibrated.}
+%\end{figure*}
 
 Let $y$ denote the deep observations, $z$ redshift, and
 $x=(\bm f,\bm\sigma)$ the broadband fluxes and uncertainties.
